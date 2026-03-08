@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<title>Panel de Reservas</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f4f4;
+padding:40px;
+}
+
+h1{
+text-align:center;
+}
+
+#login{
+text-align:center;
+margin-bottom:40px;
+}
+
+#panel{
+display:none;
+}
+
+.reserva{
+background:white;
+padding:20px;
+margin:15px auto;
+max-width:500px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+.btnEliminar{
+background:red;
+color:white;
+border:none;
+padding:10px;
+border-radius:5px;
+cursor:pointer;
+}
+
+.btnWhatsapp{
+display:inline-block;
+background:#25D366;
+color:white;
+padding:8px 12px;
+border-radius:5px;
+text-decoration:none;
+margin-bottom:10px;
+}
+
+#calendario{
+display:grid;
+grid-template-columns:repeat(7,1fr);
+gap:5px;
+max-width:500px;
+margin:20px auto;
+}
+
+.dia{
+padding:10px;
+text-align:center;
+border-radius:5px;
+background:#eaeaea;
+}
+
+.ocupado{
+background:#ff6b6b;
+color:white;
+}
+
+.libre{
+background:#6bff8a;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Reservas de la Quinta</h1>
+
+<div id="login">
+
+<input type="password" id="clave" placeholder="Crear o ingresar contraseña">
+
+<button onclick="entrar()">Entrar</button>
+
+</div>
+
+<div id="panel">
+
+<h2 style="text-align:center;">Calendario</h2>
+
+<div id="calendario"></div>
+
+<hr>
+
+<div id="listaReservas"></div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+import { getFirestore, collection, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+
+apiKey: "TU_API_KEY",
+authDomain: "quinta-reservas.firebaseapp.com",
+projectId: "quinta-reservas",
+storageBucket: "quinta-reservas.firebasestorage.app",
+messagingSenderId: "851228964363",
+appId: "1:851228964363:web:feb3bfc1597fbd823f390e"
+
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const lista = document.getElementById("listaReservas");
+
+window.entrar = function(){
+
+const claveGuardada = localStorage.getItem("claveAdmin");
+const claveIngresada = document.getElementById("clave").value;
+
+if(!claveGuardada){
+
+localStorage.setItem("claveAdmin", claveIngresada);
+
+alert("Contraseña creada correctamente");
+
+document.getElementById("login").style.display="none";
+document.getElementById("panel").style.display="block";
+
+cargarReservas();
+
+}else{
+
+if(claveIngresada === claveGuardada){
+
+document.getElementById("login").style.display="none";
+document.getElementById("panel").style.display="block";
+
+cargarReservas();
+
+}else{
+
+alert("Contraseña incorrecta");
+
+}
+
+}
+
+}
+
+async function cargarReservas(){
+
+lista.innerHTML="";
+
+const fechasOcupadas = [];
+
+const querySnapshot = await getDocs(collection(db,"reservas"));
+
+querySnapshot.forEach((docu)=>{
+
+const data = docu.data();
+
+fechasOcupadas.push(data.fecha);
+
+const div = document.createElement("div");
+div.classList.add("reserva");
+
+div.innerHTML=`
+
+<h3>${data.evento}</h3>
+
+<p><b>Fecha:</b> ${data.fecha}</p>
+<p><b>Horario:</b> ${data.horario}</p>
+<p><b>Personas:</b> ${data.personas}</p>
+
+<p><b>Nombre:</b> ${data.nombre}</p>
+<p><b>Teléfono:</b> ${data.telefono}</p>
+
+<a class="btnWhatsapp" href="https://wa.me/54${data.telefono}" target="_blank">
+📲 WhatsApp cliente
+</a>
+
+<br>
+
+<button class="btnEliminar" onclick="eliminarReserva('${docu.id}')">
+❌ Eliminar reserva
+</button>
+
+`;
+
+lista.appendChild(div);
+
+});
+
+generarCalendario(fechasOcupadas);
+
+}
+
+window.eliminarReserva = async function(id){
+
+const confirmar = confirm("¿Eliminar esta reserva?");
+
+if(confirmar){
+
+await deleteDoc(doc(db,"reservas",id));
+cargarReservas();
+
+}
+
+}
+
+function generarCalendario(fechasOcupadas){
+
+const calendario = document.getElementById("calendario");
+
+calendario.innerHTML="";
+
+const hoy = new Date();
+const año = hoy.getFullYear();
+const mes = hoy.getMonth();
+
+const diasMes = new Date(año, mes + 1, 0).getDate();
+
+for(let i=1;i<=diasMes;i++){
+
+const fecha = `${año}-${mes+1}-${i}`;
+
+const div = document.createElement("div");
+div.classList.add("dia");
+
+div.textContent = i;
+
+if(fechasOcupadas.includes(fecha)){
+div.classList.add("ocupado");
+}else{
+div.classList.add("libre");
+}
+
+calendario.appendChild(div);
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
