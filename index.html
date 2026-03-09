@@ -78,6 +78,39 @@ color:white;
 background:#6bff8a;
 }
 
+/* Agregar al final de tu <style> actual */
+
+@media (max-width: 768px) {
+
+  body {
+    padding: 20px;
+  }
+
+  .reserva {
+    max-width: 100%;
+    padding: 15px;
+  }
+
+  #calendario {
+    grid-template-columns: repeat(3, 1fr); /* en móvil 3 columnas en vez de 7 */
+    gap: 5px;
+  }
+
+  .dia {
+    padding: 12px 0;
+    font-size: 0.9rem;
+  }
+
+  .btnEliminar, .btnWhatsapp {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+
+}
+
 </style>
 
 </head>
